@@ -596,6 +596,88 @@ pre.code-block {
   cursor: grabbing;
 }
 
+.explainer-shell {
+  background: linear-gradient(180deg, #101725, #0c121e);
+  border: 1px solid rgba(122, 162, 255, 0.32);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+.explainer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.explainer-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--purple);
+}
+
+.explainer-title {
+  margin: 3px 0 0;
+  font-size: 17px;
+}
+
+.explainer-counter {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.explainer-canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #080c13;
+  display: block;
+}
+
+.explainer-caption {
+  margin: 12px 0 10px;
+  font-size: 14px;
+  color: #e2e9f5;
+  min-height: 22px;
+}
+
+.explainer-timeline {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.timeline-seg {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  border: none;
+  background: #232d40;
+  cursor: pointer;
+  padding: 0;
+}
+
+.timeline-seg.is-past {
+  background: rgba(122, 162, 255, 0.55);
+}
+
+.timeline-seg.is-active {
+  background: var(--accent);
+}
+
+.explainer-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
 .toast {
   position: fixed;
   right: 20px;

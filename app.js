@@ -149,6 +149,8 @@ function renderModuleView(mod) {
       <div class="tag-row">${tagsHtml}</div>
     </header>
 
+    <section id="moduleExplainerMount"></section>
+
     <section class="card">
       <h3>Mental Model (Easy First)</h3>
       <p>${escapeHtml(mod.intuition)}</p>
@@ -182,6 +184,7 @@ function renderModuleView(mod) {
     </div>
   `;
 
+  mountExplainerPlayer(document.getElementById("moduleExplainerMount"), mod.id);
   const mountNode = document.getElementById("labMount");
   const renderer = LAB_RENDERERS[mod.labType];
   if (mountNode && renderer) {
@@ -222,6 +225,7 @@ function openView(viewId) {
 }
 
 function render() {
+  stopActiveExplainer();
   renderProgressSummary();
   renderNavigation();
   if (appState.activeView === "architecture") {

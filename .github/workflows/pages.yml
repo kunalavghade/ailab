@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check data.js && node --check visuals.js && node --check labs.js && node --check app.js
+      - run: node --check data.js && node --check explainer.js && node --check visuals.js && node --check labs.js && node --check app.js
 
   deploy:
     needs: check

@@ -28,6 +28,8 @@ function mountArchitectureStudio(container, onOpenModule) {
       </div>
     </header>
 
+    <section id="archExplainerMount"></section>
+
     <section class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
         <h3 style="margin:0">End-to-End Decoder LLM Dataflow</h3>
@@ -161,6 +163,7 @@ function mountArchitectureStudio(container, onOpenModule) {
   });
 
   renderPipeline();
+  mountExplainerPlayer(container.querySelector("#archExplainerMount"), "architecture");
   mountTensor3dCanvas(
     container.querySelector("#tensor3dCanvas"),
     container.querySelector("#cubeCausalToggle"),
