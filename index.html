@@ -24,6 +24,8 @@
         <p id="overallMeta" class="progress-meta">0/0 checkpoints</p>
       </div>
 
+      <input id="globalSearch" class="text-input" type="search" placeholder="Search 16 modules, 99 terms, 36 papers..." aria-label="Search AI Lab">
+
       <nav class="nav" aria-label="Research modules">
         <p class="nav-label">Studio</p>
         <button id="archNavBtn" class="nav-item" type="button" data-view="architecture">
@@ -34,12 +36,18 @@
           <span class="nav-index">M</span>
           <span class="nav-text">Real Model Specs</span>
         </button>
-        <p class="nav-label">Modules</p>
-        <div id="moduleNav"></div>
+        <p class="nav-label">Core LLM (01–08)</p>
+        <div id="coreNav"></div>
+        <p class="nav-label">Frontier &amp; Applied (09–16)</p>
+        <div id="frontierNav"></div>
         <p class="nav-label">Library</p>
+        <button id="glossaryNavBtn" class="nav-item" type="button" data-view="glossary">
+          <span class="nav-index">G</span>
+          <span class="nav-text">A–Z Glossary (99)</span>
+        </button>
         <button id="papersNavBtn" class="nav-item" type="button" data-view="papers">
           <span class="nav-index">P</span>
-          <span class="nav-text">Paper Shelf</span>
+          <span class="nav-text">Paper Shelf (36)</span>
         </button>
       </nav>
 
@@ -57,6 +65,7 @@
   <p id="toast" class="toast" role="status" aria-live="polite" hidden></p>
 
   <script src="data.js"></script>
+  <script src="curriculum.js"></script>
   <script src="explainer.js"></script>
   <script src="visuals.js"></script>
   <script src="labs.js"></script>

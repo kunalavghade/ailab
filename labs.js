@@ -35,7 +35,11 @@ const LAB_RENDERERS = {
   scaling: mountScalingLab,
   roofline: mountRooflineLab,
   vit: mountVitLab,
-  diffusion: mountDiffusionLab
+  diffusion: mountDiffusionLab,
+  moe: mountMoeLab,
+  context: mountContextLab,
+  rag: mountRagLab,
+  quant: mountQuantLab
 };
 
 function softmax(values) {
@@ -727,5 +731,229 @@ function mountDiffusionLab(container) {
 
   tEl.addEventListener("input", render);
   schedEl.addEventListener("change", render);
+  render();
+}
+
+function mountMoeLab(container) {
+  container.innerHTML = `
+    <div class="lab-grid">
+      <div class="control-field">
+        <label><span>Routed experts (E)</span><strong id="moeEVal">256</strong></label>
+        <input id="moeE" type="range" min="4" max="256" step="4" value="256">
+      </div>
+      <div class="control-field">
+        <label><span>Active per token (Top-K)</span><strong id="moeKVal">8</strong></label>
+        <input id="moeK" type="range" min="1" max="16" step="1" value="8">
+      </div>
+      <div class="control-field">
+        <label><span>Shared experts</span><strong id="moeSVal">1</strong></label>
+        <input id="moeS" type="range" min="0" max="4" step="1" value="1">
+      </div>
+      <div class="control-field">
+        <label><span>Expert size (M params)</span><strong id="moeSizeVal">42M</strong></label>
+        <input id="moeSize" type="range" min="10" max="500" step="10" value="42">
+      </div>
+    </div>
+    <div id="moeStats" class="stat-strip"></div>
+  `;
+
+  const eEl = container.querySelector("#moeE");
+  const kEl = container.querySelector("#moeK");
+  const sEl = container.querySelector("#moeS");
+  const szEl = container.querySelector("#moeSize");
+
+  function render() {
+    const routed = Number(eEl.value);
+    const activeK = Math.min(routed, Number(kEl.value));
+    const shared = Number(sEl.value);
+    const expertM = Number(szEl.value);
+    const perLayerTotal = (routed + shared) * expertM * 1e6;
+    const perLayerActive = (activeK + shared) * expertM * 1e6;
+    const total61 = perLayerTotal * 61;
+    const active61 = perLayerActive * 61;
+    const ratio = (active61 / total61) * 100;
+
+    container.querySelector("#moeEVal").textContent = String(routed);
+    container.querySelector("#moeKVal").textContent = String(activeK);
+    container.querySelector("#moeSVal").textContent = String(shared);
+    container.querySelector("#moeSizeVal").textContent = `${expertM}M`;
+
+    container.querySelector("#moeStats").innerHTML = `
+      <div class="stat-tile"><div class="stat-tile-label">Total MoE Params (61L)</div><div class="stat-tile-value">${formatNumber(total61)}</div></div>
+      <div class="stat-tile"><div class="stat-tile-label">Active Params / Token</div><div class="stat-tile-value">${formatNumber(active61)}</div></div>
+      <div class="stat-tile"><div class="stat-tile-label">Active FLOP Ratio</div><div class="stat-tile-value">${ratio.toFixed(1)}%</div></div>
+      <div class="stat-tile"><div class="stat-tile-label">Resident FP8 VRAM</div><div class="stat-tile-value">${formatBytes(total61)}</div></div>
+    `;
+  }
+
+  for (const el of [eEl, kEl, sEl, szEl]) {
+    el.addEventListener("input", render);
+  }
+  render();
+}
+
+function mountContextLab(container) {
+  container.innerHTML = `
+    <div class="lab-grid">
+      <div class="control-field">
+        <label><span>Context length (T)</span><strong id="ctxTVal">65,536</strong></label>
+        <input id="ctxT" type="range" min="4096" max="1048576" step="4096" value="65536">
+      </div>
+      <div class="control-field">
+        <label><span>Sliding window (W)</span><strong id="ctxWVal">4,096</strong></label>
+        <input id="ctxW" type="range" min="1024" max="32768" step="1024" value="4096">
+      </div>
+    </div>
+    <div id="ctxStats" class="stat-strip"></div>
+  `;
+
+  const tEl = container.querySelector("#ctxT");
+  const wEl = container.querySelector("#ctxW");
+
+  function render() {
+    const seq = Number(tEl.value);
+    const win = Number(wEl.value);
+    container.querySelector("#ctxTVal").textContent = seq.toLocaleString();
+    container.querySelector("#ctxWVal").textContent = win.toLocaleString();
+
+    const fullPairs = seq * seq;
+    const swaPairs = seq * Math.min(seq, win);
+    const fullKvBytes = 2 * 32 * 8 * 128 * seq * 2;
+    const swaKvBytes = 2 * 32 * 8 * 128 * Math.min(seq, win) * 2;
+    const ssmStateBytes = 32 * 4096 * 16 * 2;
+
+    container.querySelector("#ctxStats").innerHTML = `
+      <div class="stat-tile"><div class="stat-tile-label">Full Attn Pairs (T²)</div><div class="stat-tile-value">${formatNumber(fullPairs)}</div></div>
+      <div class="stat-tile"><div class="stat-tile-label">SWA Pairs (T·W)</div><div class="stat-tile-value">${formatNumber(swaPairs)}</div></div>
+      <div class="stat-tile"><div class="stat-tile-label">Full 8B KV (BF16)</div><div class="stat-tile-value">${formatBytes(fullKvBytes)}</div></div>
+      <div class="stat-tile"><div class="stat-tile-label">SWA KV / SSM State</div><div class="stat-tile-value">${formatBytes(swaKvBytes)} / ${formatBytes(ssmStateBytes)}</div></div>
+    `;
+  }
+
+  tEl.addEventListener("input", render);
+  wEl.addEventListener("input", render);
+  render();
+}
+
+function mountRagLab(container) {
+  const denseRank = ["auth-flow.md", "oauth-spec.pdf", "k8s-secrets.md", "err-4012.log", "jwt-faq.md"];
+  const bm25Rank = ["err-4012.log", "api-codes.md", "jwt-faq.md", "auth-flow.md", "tls-setup.md"];
+
+  container.innerHTML = `
+    <div class="lab-grid">
+      <div class="control-field">
+        <label><span>RRF constant (k)</span><strong id="rrfKVal">60</strong></label>
+        <input id="rrfK" type="range" min="1" max="120" step="1" value="60">
+      </div>
+      <div class="control-field">
+        <label><span>Dense rank list</span></label>
+        <div style="font-family:var(--mono);font-size:11.5px;color:#8b98ad">${denseRank.map((d, i) => `${i + 1}.${d}`).join("  ")}</div>
+      </div>
+      <div class="control-field">
+        <label><span>BM25 keyword list</span></label>
+        <div style="font-family:var(--mono);font-size:11.5px;color:#8b98ad">${bm25Rank.map((d, i) => `${i + 1}.${d}`).join("  ")}</div>
+      </div>
+    </div>
+    <div id="rrfResults" class="dist-list"></div>
+  `;
+
+  const kEl = container.querySelector("#rrfK");
+  const outEl = container.querySelector("#rrfResults");
+
+  function render() {
+    const k = Number(kEl.value);
+    container.querySelector("#rrfKVal").textContent = String(k);
+    const scores = new Map();
+    denseRank.forEach((doc, idx) => scores.set(doc, (scores.get(doc) ?? 0) + 1 / (k + idx + 1)));
+    bm25Rank.forEach((doc, idx) => scores.set(doc, (scores.get(doc) ?? 0) + 1 / (k + idx + 1)));
+    const sorted = [...scores.entries()].sort((a, b) => b[1] - a[1]);
+    const topScore = sorted[0][1];
+    outEl.innerHTML = sorted
+      .map(([doc, score]) => {
+        const width = ((score / topScore) * 100).toFixed(1);
+        return `
+          <div class="dist-row">
+            <span style="overflow:hidden;text-overflow:ellipsis">${escapeHtml(doc)}</span>
+            <div class="dist-bar-bg"><div class="dist-bar-fill" style="width:${width}%"></div></div>
+            <span>${score.toFixed(4)}</span>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  kEl.addEventListener("input", render);
+  render();
+}
+
+function mountQuantLab(container) {
+  container.innerHTML = `
+    <div class="lab-grid">
+      <div class="control-field">
+        <label><span>Model size (B params)</span><strong id="qModelVal">70B</strong></label>
+        <select id="qModel" class="select-input">
+          <option value="8">Llama-3.1 8B</option>
+          <option value="32">32B Class</option>
+          <option value="70" selected>Llama-3.1 70B</option>
+          <option value="405">Llama-3.1 405B</option>
+        </select>
+      </div>
+      <div class="control-field">
+        <label><span>Group size (for INT4)</span><strong id="qGroupVal">128</strong></label>
+        <select id="qGroup" class="select-input">
+          <option value="32">g32 (+0.50 bits/param)</option>
+          <option value="64">g64 (+0.25 bits/param)</option>
+          <option value="128" selected>g128 (+0.125 bits/param)</option>
+        </select>
+      </div>
+    </div>
+    <div id="qTableWrap" class="heatmap-wrap"></div>
+  `;
+
+  const modelEl = container.querySelector("#qModel");
+  const groupEl = container.querySelector("#qGroup");
+  const wrapEl = container.querySelector("#qTableWrap");
+
+  function render() {
+    const modelB = Number(modelEl.value);
+    const groupSize = Number(groupEl.value);
+    const overheadBits = 16 / groupSize;
+    container.querySelector("#qModelVal").textContent = `${modelB}B`;
+    container.querySelector("#qGroupVal").textContent = String(groupSize);
+
+    const schemes = [
+      { name: "FP32", bits: 32, note: "Master optimizer weights" },
+      { name: "BF16 / FP16", bits: 16, note: "Standard training & serving" },
+      { name: "FP8 (E4M3)", bits: 8, note: "H100/B200 2× Tensor Core speed" },
+      { name: "INT8 (W8A8)", bits: 8, note: "Needs SmoothQuant for outliers" },
+      { name: `INT4 (g${groupSize})`, bits: 4 + overheadBits, note: "AWQ / GPTQ local & edge winner" }
+    ];
+
+    const rows = schemes
+      .map((s) => {
+        const bytes = modelB * 1e9 * (s.bits / 8);
+        const h100s = Math.max(1, Math.ceil((bytes / 1024 ** 3) / 72));
+        return `
+          <tr>
+            <td style="text-align:left"><strong>${escapeHtml(s.name)}</strong></td>
+            <td>${s.bits.toFixed(2)} b</td>
+            <td>${formatBytes(bytes)}</td>
+            <td>${h100s}× 80GB</td>
+            <td style="text-align:left;color:#8b98ad">${escapeHtml(s.note)}</td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    wrapEl.innerHTML = `
+      <table class="heatmap">
+        <thead><tr><th style="text-align:left">Format</th><th>Eff. Bits</th><th>Weight VRAM</th><th>Min GPUs</th><th style="text-align:left">Trade-off</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  modelEl.addEventListener("change", render);
+  groupEl.addEventListener("change", render);
   render();
 }

@@ -238,6 +238,166 @@ const EXPLAINER_SCRIPTS = {
       speech: "Flow Matching replaces wiggly noise curves with straight paths from static to photo. Straight lines are easier to follow, so models like Flux and S D three need far fewer steps.",
       visual: "diff_flow"
     }
+  ],
+  moe: [
+    {
+      title: "1. Triage nurse + specialists",
+      caption: "Each token goes to a tiny router that activates only Top-K out of hundreds of specialist MLP experts.",
+      speech: "Think of Mixture of Experts like a hospital. A router acts like a triage nurse and sends each token to just the eight best specialists out of two hundred and fifty six.",
+      visual: "sys_fsdp"
+    },
+    {
+      title: "2. Shared + routed experts",
+      caption: "Always-on shared experts handle universal patterns while routed experts specialize cleanly.",
+      speech: "Modern models like DeepSeek V3 also keep a shared expert always turned on for common grammar and facts, freeing the routed experts to specialize deeply.",
+      visual: "rope_gqa"
+    },
+    {
+      title: "3. Fast FLOPs, full VRAM",
+      caption: "Compute runs only on active experts (e.g. 37B), yet all 671B experts must stay resident in GPU memory.",
+      speech: "The huge catch is memory versus compute. DeepSeek V3 only runs thirty seven billion active parameters per token, yet all six hundred and seventy one billion parameters still have to live in GPU memory.",
+      visual: "dec_phases"
+    }
+  ],
+  "long-context": [
+    {
+      title: "1. Why naive long context breaks",
+      caption: "Attention grows as T² — jumping 4k to 1M tokens multiplies attention work 62,500×.",
+      speech: "Standard attention compares every token to every other token. Going from four thousand to one million tokens blows up pairwise work by over sixty thousand times.",
+      visual: "attn_scores"
+    },
+    {
+      title: "2. Stretch RoPE smartly (YaRN)",
+      caption: "Leave fast local clock hands alone; stretch only slow global clock hands so positions stay calibrated.",
+      speech: "YaRN scales rotary embeddings by leaving fast local frequencies untouched while gently stretching the slow frequencies that track long range distance.",
+      visual: "rope_clock"
+    },
+    {
+      title: "3. Sliding window, sinks & Mamba",
+      caption: "Cap memory with local windows (pinning token 0 as a sink) or compress history into a fixed SSM state.",
+      speech: "To cap memory, sliding window attention looks only at recent tokens while pinning the first few attention sinks. State space models like Mamba go further by keeping a single fixed size hidden state.",
+      visual: "dec_kv"
+    }
+  ],
+  reasoning: [
+    {
+      title: "1. System 1 vs System 2",
+      caption: "Extra thinking tokens let the model draft, spot bugs, backtrack, and double-check before answering.",
+      speech: "Standard models answer in one reflex pass. Reasoning models like o3 and DeepSeek R1 spend extra tokens thinking out loud, catching mistakes, and verifying steps before replying.",
+      visual: "arch_loop"
+    },
+    {
+      title: "2. Verifiable rewards (RLVR)",
+      caption: "Unit tests and math checkers give crisp deterministic scores without human judge drift.",
+      speech: "With RLVR, models practice against real unit tests and math verifiers. Because the grade is deterministic, there is far less room to trick a fuzzy reward model.",
+      visual: "sc_dpo"
+    },
+    {
+      title: "3. GRPO group tournament",
+      caption: "Sample G attempts per prompt, normalize scores inside the group, and drop the heavy critic network.",
+      speech: "GRPO generates a group of attempts for the same prompt, rewards the ones that beat the group average, and eliminates the giant separate critic model that PPO needed.",
+      visual: "sc_grpo"
+    }
+  ],
+  "rag-vectors": [
+    {
+      title: "1. Hybrid beats vectors alone",
+      caption: "Dense embeddings catch meaning; BM25 catches exact IDs, SKUs, and error codes.",
+      speech: "Vector search understands meaning, while B M twenty five nails exact error codes and product IDs. Combining both with Reciprocal Rank Fusion consistently beats either one alone.",
+      visual: "vis_clip"
+    },
+    {
+      title: "2. Retrieve fast, rerank sharp",
+      caption: "Bi-encoder + HNSW grabs top-50 in milliseconds; a cross-encoder scores the top pairs deeply.",
+      speech: "Production RAG runs in two stages. A fast bi encoder and HNSW index grab fifty candidates in milliseconds, then a sharper cross encoder reranks the best five to eight passages.",
+      visual: "arch_layer"
+    },
+    {
+      title: "3. Always evaluate retrieval first",
+      caption: "If Recall@K misses the right chunk, no prompt trick can save the LLM from guessing.",
+      speech: "When RAG hallucinates, check Recall at K before blaming the model. If the right document never entered the prompt, the model had no choice but to guess.",
+      visual: "attn_mask"
+    }
+  ],
+  "agents-mcp": [
+    {
+      title: "1. The p^N compounding trap",
+      caption: "95% accuracy per step falls to 36% over 20 steps — guardrails and checks keep loops reliable.",
+      speech: "Errors compound brutally in multi step agents. Even ninety five percent success per step drops to thirty six percent over twenty steps, which is why typed schemas and checks matter so much.",
+      visual: "arch_highway"
+    },
+    {
+      title: "2. Constrained decoding & MCP",
+      caption: "FSM masks guarantee valid JSON tool calls; MCP standardizes how tools plug in.",
+      speech: "Grammar constrained decoding guarantees valid JSON tool calls at the logit level, and MCP gives agents a single standard protocol to discover and run external tools.",
+      visual: "attn_qkv"
+    },
+    {
+      title: "3. Context hygiene & sandboxes",
+      caption: "Keep stable prefixes first for KV caching, prune noisy logs, and enforce permissions outside the LLM.",
+      speech: "Keep system prompts stable at the front so prefix caching stays hot, trim noisy tool logs, and always enforce real security with sandboxes outside the language model.",
+      visual: "sys_mem"
+    }
+  ],
+  quantization: [
+    {
+      title: "1. Cut bits, speed up memory",
+      caption: "Rounding weights from 16 bits to 8 or 4 bits cuts HBM memory traffic — the exact decode bottleneck.",
+      speech: "Because decoding spends most of its time reading weights from memory, shrinking each weight from sixteen bits down to four bits can cut memory use and speed up output dramatically.",
+      visual: "bpe_merge"
+    },
+    {
+      title: "2. Protect activation outliers",
+      caption: "A tiny fraction of channels spike huge; AWQ and SmoothQuant protect them before rounding.",
+      speech: "Naive rounding hurts accuracy because a few channels have massive outlier values. Methods like AWQ and SmoothQuant protect those critical weights so INT4 stays surprisingly sharp.",
+      visual: "dec_temp"
+    },
+    {
+      title: "3. Test real tasks, not just perplexity",
+      caption: "Strict JSON, exact math, and long-context recall break first under aggressive quantization.",
+      speech: "Never trust perplexity alone after quantizing. Check exact math, code generation, and long context recall, because those degrade much faster than plain English fluency.",
+      visual: "sc_lora"
+    }
+  ],
+  "audio-video": [
+    {
+      title: "1. Audio as discrete tokens",
+      caption: "Whisper maps Mel spectrograms to text; RVQ codecs let LLMs speak natively with tone and emotion.",
+      speech: "Modern speech models turn sound either into spectrogram images for Whisper, or into discrete codec tokens so a single unified Transformer can hear and speak back naturally.",
+      visual: "vis_patches"
+    },
+    {
+      title: "2. 3D VAE spacetime compression",
+      caption: "Compress frames in both time and space before running a Video Diffusion Transformer.",
+      speech: "Raw video has way too many pixels for attention. A causal 3D VAE shrinks clips across both space and time first, turning minutes of motion into manageable latent cubes.",
+      visual: "vis_merge"
+    },
+    {
+      title: "3. Spacetime Flow Matching",
+      caption: "Video DiTs predict straight velocity paths across space and time together for consistent motion.",
+      speech: "Those latent cubes feed into a Video Diffusion Transformer trained with Flow Matching, generating crisp frames that stay consistent across time.",
+      visual: "diff_flow"
+    }
+  ],
+  "evals-interp": [
+    {
+      title: "1. Stop trusting public leaderboards blindly",
+      caption: "Data contamination inflates scores — grade on private holdouts and execution-based tasks.",
+      speech: "Public benchmarks leak into training data and saturate fast. Reliable teams build private eval sets from real traffic and use deterministic code execution checks wherever possible.",
+      visual: "attn_scores"
+    },
+    {
+      title: "2. Debias LLM-as-a-Judge",
+      caption: "Swap A and B positions to fight order bias and watch for verbosity preference.",
+      speech: "LLM judges love longer answers and whichever option comes first. Always run both A B and B A orderings and calibrate your judge against real human labels.",
+      visual: "sc_dpo"
+    },
+    {
+      title: "3. Crack the black box with SAEs",
+      caption: "Sparse Autoencoders untangle superimposed neurons into clean single-concept features.",
+      speech: "Because models pack many concepts onto shared neurons, Sparse Autoencoders expand internal activations into wide sparse features where individual directions map to crisp concepts.",
+      visual: "rope_swiglu"
+    }
   ]
 };
 

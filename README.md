@@ -1,14 +1,15 @@
 # AI Lab
 
-Interactive research studio for modern AI: **LLMs / GPT**, **Vision Transformers & VLMs**, **Diffusion & Flow Matching**, **Scaling & Post-Training**, and **Frontier Inference Systems**.
+Comprehensive A–Z interactive research studio for modern AI: **LLMs / GPT**, **MoE**, **Long Context & SSMs**, **Reasoning RL**, **RAG & Vector Search**, **Agents & MCP**, **Quantization**, **Vision / VLMs**, **Diffusion & Flow Matching**, **Audio & Video**, **Evals & Mechanistic Interpretability**, and **Frontier Inference Systems**.
 
-## Features
+## What's Inside
 
-- **Narrated Animated Walkthroughs** — every module and the Architecture Studio includes a built-in video-style explainer player with synced animated canvas visuals, Web Speech narration, captions, timeline scrubber, speed control, and voice picker.
-- **Architecture 3D Studio (`00`)** — clickable end-to-end LLM forward-pass pipeline with auto-play, interactive drag-to-rotate **3D Multi-Head Attention Tensor Stack** (`[H, T, T]` with causal slicing), and interactive **3D RoPE Vector Rotation Helix**.
-- **Real Model Specs (`M`)** — live VRAM, KV-cache, and H100 estimates using verified published specs for Llama 3.1 (8B / 70B / 405B), Qwen3-8B, DeepSeek-V3 (671B MoE + MLA), CLIP ViT-L/14, and FLUX.1 12B DiT.
-- **8 Interactive Modules** — Attention Heatmap, Decoder/RoPE/Parameter Calculator, Live BPE Trainer, Live Sampler + KV Cache, Chinchilla + LoRA Calculator, GPU Roofline Estimator, ViT Patch-Token Grid, Diffusion & Flow Matching Noise Visualizer.
-- **Paper Shelf (`P`)** — 12 foundational modern AI papers with persistent read status.
+- **16 Deep Interactive Modules** — every module includes a **Narrated Animated Walkthrough Player**, plain-English mental model, live interactive browser lab, full research depth cards, step-by-step pipeline walkthrough, production gotchas, PyTorch implementation, expandable self-check Q&A, and mastery checkpoints.
+- **Architecture 3D Studio (`00`)** — clickable end-to-end LLM forward-pass pipeline, draggable **3D Multi-Head Attention Tensor Stack**, and draggable **3D RoPE Rotation Helix**.
+- **Real Model Specs (`M`)** — live VRAM, KV-cache, and H100 counts from verified configs (Llama 3.1 8B/70B/405B, Qwen3-8B, DeepSeek-V3 671B MLA/MoE, CLIP ViT-L/14, FLUX.1 12B DiT).
+- **A–Z Glossary (`G`)** — 99 filterable terms linked directly to their deep-dive module.
+- **Paper Shelf (`P`)** — 36 foundational and frontier papers with persistent read tracking.
+- **Global Search** — live search across all 16 modules, Q&A, 99 glossary terms, and 36 papers.
 
 ## Run locally
 
