@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Lab — Research &amp; Frontier LLM Internals</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <p class="eyebrow">PRIVATE RESEARCH LAB</p>
+        <h1 class="brand-title">AI Lab</h1>
+        <p class="brand-sub">Interactive reference for modern AI research, Transformer internals, scaling, post-training, and serving.</p>
+      </div>
+
+      <div class="progress-box">
+        <div class="progress-head">
+          <span>Mastery</span>
+          <strong id="overallPercent">0%</strong>
+        </div>
+        <div class="bar"><div id="overallBar" class="bar-fill"></div></div>
+        <p id="overallMeta" class="progress-meta">0/0 checkpoints</p>
+      </div>
+
+      <nav class="nav" aria-label="Research modules">
+        <p class="nav-label">Studio</p>
+        <button id="archNavBtn" class="nav-item" type="button" data-view="architecture">
+          <span class="nav-index">00</span>
+          <span class="nav-text">Architecture 3D</span>
+        </button>
+        <button id="specsNavBtn" class="nav-item" type="button" data-view="specs">
+          <span class="nav-index">M</span>
+          <span class="nav-text">Real Model Specs</span>
+        </button>
+        <p class="nav-label">Modules</p>
+        <div id="moduleNav"></div>
+        <p class="nav-label">Library</p>
+        <button id="papersNavBtn" class="nav-item" type="button" data-view="papers">
+          <span class="nav-index">P</span>
+          <span class="nav-text">Paper Shelf</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-actions">
+        <button id="exportBtn" class="btn" type="button">Export JSON</button>
+        <button id="importBtn" class="btn" type="button">Import JSON</button>
+        <button id="resetBtn" class="btn btn-ghost" type="button">Reset</button>
+        <input id="importInput" type="file" accept="application/json" hidden>
+      </div>
+    </aside>
+
+    <main id="mainContent" class="main"></main>
+  </div>
+
+  <p id="toast" class="toast" role="status" aria-live="polite" hidden></p>
+
+  <script src="data.js"></script>
+  <script src="visuals.js"></script>
+  <script src="labs.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
